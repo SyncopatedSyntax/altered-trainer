@@ -293,10 +293,11 @@ Two things not to undo:
   as MelodicMinorTrainer's. It carries the two things that look like bugs until
   explained: why the position arrows can read 3, 4, 5, 1, 2, and why the key is
   randomised on every question but only *counts* on the blank-neck ones.
-- **Settings** — defaults (fingering, resolution, target notes, key-selector
-  mode), practice drills / session length / key mode, `ProgressBackup`, reset
-  progress, reset install banner, Ko-fi button. (Key is remembered, not a
-  default.)
+- **Settings** — the toolbox's standard order: ☕ banner first, then defaults
+  (fingering, resolution, target notes, key-selector mode), practice drills /
+  session length / key mode, text size, `ProgressBackup`, reset progress,
+  Developer tools (reset install banner), About. (Key is remembered, not a
+  default.) The key bar is the shared `KeyPicker`.
 
 The shared key selector under the tab bar is hidden during a drill (each
 question picks its own key) and on Guide/Settings (no diagram to act on).

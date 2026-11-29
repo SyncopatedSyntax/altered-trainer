@@ -1,10 +1,12 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
-import { AppHeader, TabBar, ProgressBackup } from "@fretworks/design";
+import { AppHeader, TabBar, ProgressBackup, KeyPicker, SupportBanner, TextSizeSetting, DevTools, AboutCard } from "@fretworks/design";
+// Build stamp (vite.config.js define), shown in Settings → About.
+const BUILD_ID = typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : 'dev';
 
 // ════════════════════════════════════════════════════════════════════════
 //  AlteredTrainer — learn the altered scale (7th mode of melodic minor)
 //  for jazz V7alt chords: shapes + where the lines resolve.
-//  Part of the Jazz Guitar Toolbox. Single-file React PWA.
+//  Part of the Fretworks toolbox. Single-file React PWA.
 // ════════════════════════════════════════════════════════════════════════
 
 // ── Degree colours (shared toolbox palette) ─────────────────────────────
@@ -861,10 +863,7 @@ function SettingsTab({ settings, onChange, onResetProgress }) {
 
   return (
     <div style={{ padding:'14px 12px' }}>
-      <a href="https://ko-fi.com/syncopatedsyntax" target="_blank" rel="noopener noreferrer"
-        style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:8, background:'#FF5E5B', color:'#fff', borderRadius:11, padding:'12px 20px', textDecoration:'none', fontWeight:800, fontSize:14, boxShadow:'0 4px 14px #FF5E5B55', marginBottom:14, touchAction:'manipulation', WebkitTapHighlightColor:'transparent' }}>
-        <span style={{ fontSize:18 }}>☕</span> Buy me a coffee
-      </a>
+      <SupportBanner />
 
       <div style={card}>
         <div style={h}>Default key selector</div>
@@ -942,6 +941,8 @@ function SettingsTab({ settings, onChange, onResetProgress }) {
         </div>
       </div>
 
+      <TextSizeSetting accent="#2dd4bf" ink="#06281f" />
+
       <div style={card}>
         <div style={h}>Progress</div>
         <ProgressBackup toolKey="alt" prefix="at_" />
@@ -952,12 +953,14 @@ function SettingsTab({ settings, onChange, onResetProgress }) {
         </button>
       </div>
 
-      <div style={card}>
+      <DevTools>
         <div style={h}>Install banner</div>
         <button onClick={resetBanner} style={{ background:'transparent', border:'1px solid #2a2840', color:banner==='done'?'#2dd4bf':'#ccc', borderRadius:8, padding:'9px 14px', fontSize:12, fontWeight:700, cursor:'pointer', minHeight:40, touchAction:'manipulation' }}>
           {banner==='done' ? '✓ Reset — banner will show again' : 'Reset install banner'}
         </button>
-      </div>
+      </DevTools>
+
+      <AboutCard buildId={BUILD_ID} accent="#2dd4bf" ink="#06281f" />
 
       <div style={{ fontSize:10, color:'#555', textAlign:'center', marginTop:6 }}>Defaults apply next time you open the Positions tab.</div>
     </div>
@@ -1778,7 +1781,7 @@ export default function App() {
           leaving this up would show a key that contradicts the card. Also
           hidden on Guide and Settings, where there is no diagram for it to
           act on. */}
-      {!drilling && tab !== 'guide' && tab !== 'settings' && <div style={{ borderBottom:'1px solid #1a1928' }}>
+      {!drilling && tab !== 'guide' && tab !== 'settings' && <div className="fw-zoom" style={{ borderBottom:'1px solid #1a1928' }}>
        <div style={{ padding:'8px 10px', maxWidth:CW, margin:'0 auto' }}>
         <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:8, marginBottom:7 }}>
           <div style={{ display:'flex', gap:5 }}>
@@ -1791,21 +1794,16 @@ export default function App() {
             <span style={{color:'#2dd4bf'}}>{NOTE_NAMES[(root+5)%12]}</span>
           </div>
         </div>
-        <div style={{ display:'grid', gridTemplateColumns:'repeat(12,1fr)', gap:3 }}>
-          {NOTE_NAMES.map((n,i)=>{
-            const active = keyMode==='dom' ? root===i : ((root+5)%12)===i;
-            const accent = keyMode==='dom' ? '#e17055' : '#2dd4bf';
-            return (
-              <button key={i} onClick={()=>setRoot(keyMode==='dom' ? i : (i+7)%12)}
-                style={{ padding:'7px 0', borderRadius:6, fontSize:11, fontWeight:800, cursor:'pointer', minHeight:34, border:`1px solid ${active?accent:'#2a2840'}`, background:active?accent:'transparent', color:active?(keyMode==='tonic'?'#06281f':'#fff'):'#999', touchAction:'manipulation' }}>{n}</button>
-            );
-          })}
-        </div>
+        {/* The toolbox's shared key picker (@fretworks/design). Which key is
+            lit, and what tapping one sets, follow the key-selector mode. */}
+        <KeyPicker keys={NOTE_NAMES} value={keyMode==='dom' ? root : (root+5)%12}
+          onChange={i=>setRoot(keyMode==='dom' ? i : (i+7)%12)}
+          accent={keyMode==='dom' ? '#e17055' : '#2dd4bf'} ink={keyMode==='dom' ? '#fff' : '#06281f'} />
        </div>
       </div>}
 
       {/* content — centered inner */}
-      <div ref={scrollRef} style={{ flex:1, overflowY:'auto', WebkitOverflowScrolling:'touch', overscrollBehaviorY:'none' }}>
+      <div ref={scrollRef} className="fw-zoom" style={{ flex:1, overflowY:'auto', WebkitOverflowScrolling:'touch', overscrollBehaviorY:'none' }}>
         <div style={{ maxWidth:CW, margin:'0 auto', paddingBottom:'max(80px,env(safe-area-inset-bottom))' }}>
           {tab==='explorer' && <ExplorerTab root={root} labelMode={labelMode} />}
           {tab==='practice' && <PracticeTab root={root} labelMode={labelMode} settings={settings} srs={srs} onGrade={grade} focus={focus} onFocus={moveFocus} onSession={setDrilling} />}
